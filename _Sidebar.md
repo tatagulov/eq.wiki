@@ -1,4 +1,3 @@
-* [[Start]]
 * [[Select examples]]
 * [[Insert examples]]
 * [[Update examples]]
