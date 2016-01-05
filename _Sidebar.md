@@ -1,2 +1,5 @@
-[[Start]]
-**[[Select example]]**
+* [[Start]]
+* [[Select examples]]
+* [[Insert examples]]
+* [[Update examples]]
+* [[Delete examples]]
