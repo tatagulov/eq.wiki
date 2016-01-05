@@ -33,9 +33,9 @@ For this purpose uses a Maven plugin
                     </dependency>
                 </dependencies>
             </plugin>
-driver, url, userName, password - jdbc params
-targetFolder - folder for generated classes
-packageName - generated classes package name
-schemaPattern - schema filter
-dbName - you database name (use any name)
-extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.metadata.metadata.JDBCDatabaseExtractor)
+driver, url, userName, password - jdbc params <br>
+targetFolder - folder for generated classes<br>
+packageName - generated classes package name<br>
+schemaPattern - schema filter<br>
+dbName - you database name (use any name)<br>
+extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.metadata.metadata.JDBCDatabaseExtractor)<br>
