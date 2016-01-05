@@ -3,7 +3,7 @@ EasyQuery this sql generator for java.
 First we need to generate classes.
 For this purpose uses a Maven plugin
 
-          <plugin>
+         <plugin>
                 <groupId>io.github.tatagulov</groupId>
                 <artifactId>eq-gen</artifactId>
                 <version>1.0-SNAPSHOT</version>
@@ -23,7 +23,8 @@ For this purpose uses a Maven plugin
                     <targetFolder>${generated.class.directory}</targetFolder>
                     <packageName>io.github.tatagulov.test.testData.entity</packageName>
                     <schemaPattern>public</schemaPattern>
-                    <dbName>db</dbName>                    <extractorClassName>io.github.tatagulov.eq.metadata.metadata.JDBCDatabaseExtractor</extractorClassName>
+                    <dbName>db</dbName>
+                    <extractorClassName>io.github.tatagulov.eq.metadata.metadata.JDBCDatabaseExtractor</extractorClassName>
                 </configuration>
                 <dependencies>
                     <dependency>
