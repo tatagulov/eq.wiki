@@ -139,3 +139,5 @@ from public.person t0
 > select t0.first_name,t0.last_name from public.person t0 where t0.person_type_id = ? <br>
 union all <br>
 select t1.first_name,t1.last_name from public.person t1 where t1.person_type_id = ?
+
+for more example see tests...
