@@ -44,7 +44,7 @@ extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.m
 ***
 ##Use select 
         Person person = new Person(); // Person is generated class for person table
-        person.where(person.person_id.eq(param(TEST_INT_VALUE))); // this filter for person
+        person.where(person.person_id.eq(ParamExpression.param(TEST_INT_VALUE))); // this filter for person
 
         Select select = new PostgresSelect(); // create select instance
         select.select(person.last_name);  // select field
@@ -78,12 +78,12 @@ extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.m
 ##Use Insert 
 
         Person person = new Person();  // Person is generated class for person table
-        Insert<Person> insert = new PostgresInsert<Person>(person); // create Update instance
+        Insert<Person> insert = new PostgresInsert<Person>(person); // create Insert instance
         insert.set(person.person_id,TEST_INT_VALUE); // set new value as param
         insert.set(person.first_name,TEST_STRING_VALUE); // set new value as param
         insert.set(person.last_name,TEST_STRING_VALUE2); // set new value as param
         insert.set(person.birth_date,TEST_DATE_VALUE1); // set new value as param
-        insert.set(person.person_type_id, value(TEST_SHORT_VALUE)); // set new value as static value
+        insert.set(person.person_type_id, ValueExpression.value(TEST_SHORT_VALUE)); // set new value as static value
 
         String sql = insert.getSQL(); // get insert sql string 
         Object[] values = insert.getValues(); // get insert params
@@ -91,7 +91,7 @@ extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.m
 
 ##Use update 
         Person person = new Person(); // Person is generated class for person table
-        person.where(person.person_id.eq(param(TEST_INT_VALUE2))); // fiter for update rows
+        person.where(person.person_id.eq(ParamExpression.param(TEST_INT_VALUE2))); // fiter for update rows
 
         Update<Person> update = new PostgresUpdate<Person>(person); // create update instance 
         update.set(person.person_id, TEST_INT_VALUE); // set new value 
@@ -102,7 +102,7 @@ extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.m
 
 ##Use delete
         Person person = new Person(); // Person is generated class for person table
-        person.where(person.person_type_id.eq(param(TEST_SHORT_VALUE)));// fiter for delete rows
+        person.where(person.person_type_id.eq(ParamExpression.param(TEST_SHORT_VALUE)));// fiter for delete rows
 
         PostgresDelete delete = new PostgresDelete(person);  // create delete instance 
         String sql = delete.getSQL(); // get delete sql string 
