@@ -3,3 +3,4 @@
  * [[Insert examples]]
  * [[Update examples]]
  * [[Delete examples]]
+* [[На русском]]
