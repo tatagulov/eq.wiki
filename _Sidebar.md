@@ -1,6 +1,7 @@
 * [[Home]]  
 * [[На русском]]
  * [[Параметры]]
+ * [[Собственные функции]]
 * Example
  * [[Select examples]]
  * [[Insert examples]]
