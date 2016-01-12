@@ -1,60 +1,40 @@
-EasyQuery this sql generator for java.
+EasyQuery - это генератор SQL-запросов на основе метаданных базы данных.
 
-First we need to generate classes.
-For this purpose uses a Maven plugin
+###Зачем это нужно?
+Проблемы нативного SQL в Java: 
+* отсутствие валидации запроса во время компиляции;
+* трудность в написании динамических запросов;
+* сложность использования параметров в запросе.
 
-         <plugin>
-                <groupId>io.github.tatagulov</groupId>
-                <artifactId>eq-gen</artifactId>
-                <version>1.0-SNAPSHOT</version>
-                <executions>
-                    <execution>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <driver>org.postgresql.Driver</driver>
-                    <url>jdbc:postgresql://localhost:5432/postgres</url>
-                    <userName>postgres</userName>
-                    <password>postgres</password>
-                    <targetFolder>${generated.class.directory}</targetFolder>
-                    <packageName>io.github.tatagulov.test.testData.entity</packageName>
-                    <schemaPattern>public</schemaPattern>
-                    <dbName>db</dbName>
-                    <extractorClassName>io.github.tatagulov.eq.metadata.metadata.JDBCDatabaseExtractor</extractorClassName>
-                </configuration>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.postgresql</groupId>
-                        <artifactId>postgresql</artifactId>
-                        <version>9.3-1102-jdbc41</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
-driver, url, userName, password - jdbc params <br>
-targetFolder - folder for generated classes<br>
-packageName - generated classes package name<br>
-schemaPattern - schema filter<br>
-dbName - you database name (use any name)<br>
-extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.metadata.metadata.JDBCDatabaseExtractor)<br>
+EasyQuery решает эти проблемы, а также предоставляет следующие функции:
+* автоматическая группировка;
+* доступ к метаданным без подключения БД. 
+
+###Как это работает?
+Принцип работы библиотеки заключается в том, что на основании метаданных БД строится модель в виде Java классов. На основе этих классов формируется SQL-запрос. Любое ddl изменение отображается в модели, а модель валидируется компилятором.
+
+###Поддержка СУБД
+
+В данной версии библиотеки поддерживается Postgres, в будущем планируется поддержка других СУБД. 
 
 ***
-##Use select 
-        Person person = new Person(); // Person is generated class for person table
-        person.where(person.person_id.eq(ParamExpression.param(TEST_INT_VALUE))); // this filter for person
+#Примеры использования
 
-        Select select = new PostgresSelect(); // create select instance
-        select.select(person.last_name);  // select field
-        select.select(person.first_name); // select field
+##Использование select 
+        Person person = new Person(); // Person - этот класс сгенерировал плагин на остове таблицы
+        person.where(person.person_id.eq(ParamExpression.param(TEST_INT_VALUE))); // фильтр 
 
-        String sql = select.getSQL(); // get select sql string 
-        Object[] values = select.getValues(); // get filter params
+        Select select = new PostgresSelect(); // создаем экземпляр класса Select
+        select.select(person.last_name);  // выбираем поле
+        select.select(person.first_name); // выбираем поле
 
-##execute query
-        Connection connection = ...
+        String sql = select.getSQL(); // получаем SQL-строку
+        Object[] values = select.getValues(); // получаем параметры 
+
+##Как запускать запросы
+Здесь приводиться универсальный вариант для всех типов запросов
+
+        Connection connection = ... 
         PreparedStatement ps = connection.prepareStatement(sql);
         for (int i = 0; i < values.length; i++) {
             Object value = values[i];
@@ -67,7 +47,8 @@ extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.m
         resultSet.close();
         ps.close();
 
-        // or use spring JDBCTempate
+или можно использовать Spring JDBCTempate
+
         jdbcTemplate.query(select.getSQL(), select.getValues(), new RowMapper<PojoClass>() {
             @Override
             public PojoClass mapRow(ResultSet resultSet, int i) throws SQLException {
@@ -75,35 +56,37 @@ extractorClassName - class for metadata extraction (use io.github.tatagulov.eq.m
             }
         });
 
-##Use Insert 
+##Использование insert 
 
-        Person person = new Person();  // Person is generated class for person table
-        Insert<Person> insert = new PostgresInsert<Person>(person); // create Insert instance
-        insert.set(person.person_id,TEST_INT_VALUE); // set new value as param
-        insert.set(person.first_name,TEST_STRING_VALUE); // set new value as param
-        insert.set(person.last_name,TEST_STRING_VALUE2); // set new value as param
-        insert.set(person.birth_date,TEST_DATE_VALUE1); // set new value as param
-        insert.set(person.person_type_id, ValueExpression.value(TEST_SHORT_VALUE)); // set new value as static value
+        Person person = new Person();  // Person - этот класс сгенерировал плагин на основе таблицы
+        Insert<Person> insert = new PostgresInsert<Person>(person); // создание экземпляра класса Insert
+        insert.set(person.person_id,TEST_INT_VALUE); // выставляем значение как параметр
+        insert.set(person.first_name,TEST_STRING_VALUE); // выставляем значение как параметр
+        insert.set(person.last_name,TEST_STRING_VALUE2); // выставляем значение как параметр
+        insert.set(person.birth_date,TEST_DATE_VALUE1); // выставляем значение как параметр
+        insert.set(person.person_type_id, ValueExpression.value(TEST_SHORT_VALUE)); // выставляем значение как значение
 
-        String sql = insert.getSQL(); // get insert sql string 
-        Object[] values = insert.getValues(); // get insert params
+        String sql = insert.getSQL(); // получаем SQL-строку
+        Object[] values = insert.getValues(); // получаем параметры 
 
 
-##Use update 
-        Person person = new Person(); // Person is generated class for person table
-        person.where(person.person_id.eq(ParamExpression.param(TEST_INT_VALUE2))); // fiter for update rows
+##Использование update 
+        Person person = new Person(); // Person - этот класс сгенерировал плагин на остове таблицы
+        person.where(person.person_id.eq(ParamExpression.param(TEST_INT_VALUE2))); // фильтр
 
-        Update<Person> update = new PostgresUpdate<Person>(person); // create update instance 
-        update.set(person.person_id, TEST_INT_VALUE); // set new value 
-        update.set(person.first_name, TEST_STRING_VALUE); // set new value 
+        Update<Person> update = new PostgresUpdate<Person>(person); // создание экземпляра класса Update 
+        update.set(person.person_id, TEST_INT_VALUE); // выставляем значение как параметр
+        update.set(person.first_name, TEST_STRING_VALUE); // выставляем значение как параметр
 
-        String sql = update.getSQL(); // get update sql string 
-        Object[] values = update.getValues(); // get filter and update params
+        String sql = update.getSQL(); // получаем SQL-строку
+        Object[] values = update.getValues(); // получаем параметры 
 
-##Use delete
-        Person person = new Person(); // Person is generated class for person table
-        person.where(person.person_type_id.eq(ParamExpression.param(TEST_SHORT_VALUE)));// fiter for delete rows
+##Использование  delete
+        Person person = new Person(); // Person - этот класс сгенерировал плагин на остове таблицы
+        person.where(person.person_type_id.eq(ParamExpression.param(TEST_SHORT_VALUE)));// фильтр 
 
-        PostgresDelete delete = new PostgresDelete(person);  // create delete instance 
-        String sql = delete.getSQL(); // get delete sql string 
-        Object[] values = delete.getValues(); // get filter params
+        PostgresDelete delete = new PostgresDelete(person);  // создание экземпляра класса PostgresDelete 
+        String sql = delete.getSQL(); // получаем SQL-строку
+        Object[] values = delete.getValues(); // получаем параметры 
+
+
